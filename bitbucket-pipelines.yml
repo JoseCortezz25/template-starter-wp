@@ -1,0 +1,148 @@
+image: atlassian/default-image:3
+
+definitions:
+  steps:
+    - step: &common-validate
+        name: Validate modified files
+        script:
+          - echo "Validando archivos modificados..."
+        
+          # Get the list of modified files
+          - |
+            MODIFIED_FILES=$(git diff --name-only "$BITBUCKET_COMMIT^..$BITBUCKET_COMMIT")
+            echo "Archivos modificados:"
+            echo "$MODIFIED_FILES"
+
+          # Check the contents of MODIFIED_FILES 
+          - |
+            echo "Contenido de MODIFIED_FILES:"
+            echo "$MODIFIED_FILES" > /tmp/modified_files.txt
+            cat /tmp/modified_files.txt
+
+          # Filter out disallowed files
+          - |
+            echo "Filtrando archivos no permitidos..."
+            UNAUTHORIZED_FILES=""
+            while IFS= read -r file; do
+              if echo "$file"  \
+              | grep -v '^public_html/wp-content/themes/base-theme/' \
+              | grep -v '^\.gitignore$' \
+              | grep -v '^bitbucket-pipelines.yml$' \
+              | grep -v '^docker-compose.yml$' \
+              | grep -v '^LICENSE$' \
+              | grep -v '^[^/]*$' \
+              | grep -v '^src/' \
+              | grep -v '^Readme.md$' ; then
+                UNAUTHORIZED_FILES+="$file"$'\n'
+              fi
+            done <<< "$MODIFIED_FILES"
+
+            echo "Archivos no permitidos:"
+            echo "$UNAUTHORIZED_FILES"
+
+          # Check for disallowed files
+          - |
+            if [ -n "$UNAUTHORIZED_FILES" ]; then
+              echo "Se detectaron cambios en archivos no permitidos."
+              echo "$UNAUTHORIZED_FILES"
+              exit 1
+            fi
+
+            echo "Todos los archivos modificados están autorizados."
+
+          # Check for console-log and flare-com-co emails in the last commit
+          - |
+            echo "Verificando contenido del último commit..."
+            INVALID_CONTENT=""
+
+            # Verificar si el commit es un merge commit
+            if [ "$(git rev-list --parents -n 1 "$BITBUCKET_COMMIT" | wc -w)" -gt 2 ]; then
+              echo "Este es un commit de merge, omitiendo validación de contenido."
+            else
+              # Obtener solo líneas agregadas en archivos modificados o añadidos
+              GIT_DIFF=$(git diff --diff-filter=AM --unified=0 "$BITBUCKET_COMMIT^..$BITBUCKET_COMMIT" | grep -E '^\+')
+
+              # Verificar la existencia de console .log en líneas agregadas
+              if echo "$GIT_DIFF" | grep -qE 'console\.log'; then
+                INVALID_CONTENT+="El último commit contiene 'console . log' en líneas agregadas\n"
+              fi
+
+              # Verificar la existencia de correos flare . com . co en líneas agregadas
+              if echo "$GIT_DIFF" | grep -qE '@flare\.com\.co'; then
+                INVALID_CONTENT+="El último commit contiene correos flare . com . co en líneas agregadas\n"
+              fi
+
+              if [ -n "$INVALID_CONTENT" ]; then
+                echo "Se detectaron contenidos no permitidos en el último commit:"
+                echo -e "$INVALID_CONTENT"
+                exit 1
+              fi
+            fi
+
+            echo "No se encontraron 'console . log' ni correos flare . com . co en líneas agregadas del último commit."
+
+
+pipelines:
+  default:
+    - step: 
+        name: Integration
+        <<: *common-validate
+
+  branches:
+    stage:
+      - step: 
+          name: Integration
+          <<: *common-validate
+      - step:
+          name: Deploy
+          clone:
+            enabled: false
+          script:
+            - >
+              response=$(curl -s -w "HTTPSTATUS:%{http_code}" -X POST $WEBHOOK_DOMAIN_STAGE
+              -H "Content-Type: application/json"
+              -d '{
+                    "project": "'$WEBHOOK_PROJECT_STAGE'",
+                    "password": "'$WEBHOOK_PASSWORD_STAGE'"
+                  }')
+            - >
+              http_status=$(echo $response | tr -d '\n' | sed -e 's/.*HTTPSTATUS://')
+              response_body=$(echo $response | sed -e 's/HTTPSTATUS\:.*//g')
+            - >
+              if [ "$http_status" -ne 200 ]; then
+                echo "Deployment failed with status code $http_status"
+                echo "Response: $response_body"
+                exit 1
+              else
+                echo "Deployment successful"
+                echo "Response: $response_body"
+              fi
+
+    main:
+      - step:
+          name: Integration
+          <<: *common-validate
+      - step:
+          name: Deploy
+          clone:
+            enabled: false
+          script:
+            - >
+              response=$(curl -s -w "HTTPSTATUS:%{http_code}" -X POST $WEBHOOK_DOMAIN_PRODUCTION
+              -H "Content-Type: application/json"
+              -d '{
+                    "project": "'$WEBHOOK_PROJECT_PRODUCTION'",
+                    "password": "'$WEBHOOK_PASSWORD_PRODUCTION'"
+                  }')
+            - >
+              http_status=$(echo $response | tr -d '\n' | sed -e 's/.*HTTPSTATUS://')
+              response_body=$(echo $response | sed -e 's/HTTPSTATUS\:.*//g')
+            - >
+              if [ "$http_status" -ne 200 ]; then
+                echo "Deployment failed with status code $http_status"
+                echo "Response: $response_body"
+                exit 1
+              else
+                echo "Deployment successful"
+                echo "Response: $response_body"
+              fi

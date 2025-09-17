@@ -1,0 +1,125 @@
+/* ==========================================================================
+			MAIN STYLES - WordPress Theme with Tailwind CSS v4
+   ========================================================================== */
+
+@import "tailwindcss";
+
+@source "../../public_html/wp-content/themes/base-theme/**/*.php";
+@source "../../src/**/*.{js,html}";
+
+/* ==========================================================================
+			THEME CONFIGURATION
+   ========================================================================== */
+
+@theme {
+  /* Custom breakpoints */
+  --breakpoint-mobile: 480px;
+  --breakpoint-tablet: 640px;
+  --breakpoint-laptop: 1024px;
+  --breakpoint-desktop: 1280px;
+  --breakpoint-lg-desktop: 1536px;
+  --breakpoint-xl-desktop: 1920px;
+  --breakpoint-xxl-desktop: 2560px;
+
+  /* Primary Colors */
+
+  --color-primary-logo-blue: #00a1df;
+  --color-primary-ada-blue: #008fc9;
+  --color-primary-grayish-black: #1d1d1d;
+  --color-primary-grayish-white: #f3f3f3;
+  --color-primary-white: #ffffff;
+  --color-primary-black: #070b0d;
+
+  /* Accent Colors */
+
+  --color-accent-purple-1: #ab81cd;
+  --color-accent-purple-2: #d9bbf9;
+  --color-accent-purple-3: #e2adf2;
+  --color-accent-yellow-1: #f2b807;
+  --color-accent-yellow-2: #f4d35e;
+  --color-accent-yellow-3: #f2dc9b;
+  --color-accent-green-1: #68b684;
+  --color-accent-green-2: #95e06c;
+  --color-accent-green-3: #c3f73a;
+
+  /* Custom typography desktop */
+
+  --text-desktop-h1: 195px;
+  --text-desktop-h1--line-height: 185px;
+  --text-desktop-h2: 150px;
+  --text-desktop-h2--line-height: 145px;
+  --text-desktop-h3: 90px;
+  --text-desktop-h3--line-height: 90px;
+  --text-desktop-h4: 72px;
+  --text-desktop-h4--line-height: 78px;
+  --text-desktop-h5: 48px;
+  --text-desktop-h5--line-height: 50px;
+  --text-desktop-h6: 40px;
+  --text-desktop-h6--line-height: 50px;
+  --text-subheadline-desktop: 26px;
+  --text-subheadline-desktop--line-height: 32px;
+  --text-eyebrown-desktop: 24px;
+  --text-eyebrown-desktop--line-height: 24px;
+  --text-caption-desktop: 18px;
+  --text-caption-desktop--line-height: 18px;
+  --text-body-1-desktop: 20px;
+  --text-body-1-desktop--line-height: 24px;
+  --text-body-2-desktop: 16px;
+  --text-body-2-desktop--line-height: 16px;
+
+  /* Custom typography mobile */
+
+  --text-mobile-h1: 80px;
+  --text-mobile-h1--line-height: 80px;
+  --text-mobile-h2: 46px;
+  --text-mobile-h2--line-height: 50px;
+  --text-mobile-h3: 36px;
+  --text-mobile-h3--line-height: 38px;
+  --text-mobile-h4: 32px;
+  --text-mobile-h4--line-height: 36px;
+  --text-mobile-h5: 26px;
+  --text-mobile-h5--line-height: 34px;
+  --text-subheadline-mobile: 20px;
+  --text-subheadline-mobile--line-height: 26px;
+  --text-eyebrown-mobile: 24px;
+  --text-eyebrown-mobile--line-height: 26px;
+  --text-caption-mobile: 12px;
+  --text-caption-mobile--line-height: 12px;
+  --text-body-1-mobile: 16px;
+  --text-body-1-mobile--line-height: 21px;
+
+  --text-buttons: 20px;
+  --text-buttons--line-height: 20px;
+}
+
+/* ==========================================================================
+  	BASE STYLES
+   ========================================================================== */
+
+@import "./base/_reset.css";
+
+/* ==========================================================================
+  	LAYOUT STYLES
+   ========================================================================== */
+
+@import "./layout/_header.css";
+/* @import "./layout/_footer.css"; */
+/* @import "./layout/_sidebar.css"; */
+
+/* ==========================================================================
+   	COMPONENT STYLES
+  	========================================================================== */
+
+@import "./components/_buttons.css";
+@import "./components/_cards.css";
+/* @import "./components/_forms.css"; */
+/* @import "./components/_navigation.css"; */
+/* @import "./components/_modal.css"; */
+
+/* ==========================================================================
+   	PAGE STYLES
+   ========================================================================== */
+
+@import "./pages/home/_home.css";
+/* @import "./pages/_about.css"; */
+/* @import "./pages/_contact.css"; */
